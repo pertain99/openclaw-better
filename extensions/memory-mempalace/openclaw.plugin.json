@@ -1,0 +1,51 @@
+{
+  "id": "memory-mempalace",
+  "kind": "memory",
+  "uiHints": {
+    "command": {
+      "label": "MemPalace MCP Command",
+      "placeholder": "python",
+      "help": "Executable used to launch the MemPalace MCP server"
+    },
+    "args": {
+      "label": "MCP Server Args",
+      "placeholder": "[\"-m\", \"mempalace.mcp_server\"]",
+      "help": "Arguments passed to the MCP server command"
+    },
+    "cwd": {
+      "label": "Working Directory",
+      "placeholder": "~/.mempalace",
+      "help": "Optional working directory for the MCP server",
+      "advanced": true
+    },
+    "env": {
+      "label": "Environment",
+      "help": "Optional environment variables passed to the MCP server",
+      "advanced": true
+    }
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "command": {
+        "type": "string"
+      },
+      "args": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "cwd": {
+        "type": "string"
+      },
+      "env": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import { spawn as spawnChildProcess } from "node:child_process";
 import crypto from "node:crypto";
 import type { AgentToolResult } from "@mariozechner/pi-agent-core";
 import {
@@ -437,11 +438,15 @@ export async function executeNodeHostCommand(
     raw && typeof raw === "object" ? (raw as { payload?: unknown }).payload : undefined;
   const payloadObj =
     payload && typeof payload === "object" ? (payload as Record<string, unknown>) : {};
-  const stdout = typeof payloadObj.stdout === "string" ? payloadObj.stdout : "";
+  const stdoutRaw = typeof payloadObj.stdout === "string" ? payloadObj.stdout : "";
   const stderr = typeof payloadObj.stderr === "string" ? payloadObj.stderr : "";
   const errorText = typeof payloadObj.error === "string" ? payloadObj.error : "";
   const success = typeof payloadObj.success === "boolean" ? payloadObj.success : false;
   const exitCode = typeof payloadObj.exitCode === "number" ? payloadObj.exitCode : null;
+  // rtk integration: opt-in via OPENCLAW_RTK_ENABLED=1, falls back transparently
+  // when rtk is missing or fails. Filters stdout (the largest token sink in tool
+  // output) before it reaches the model context. See github.com/rtk-ai/rtk.
+  const stdout = await rtkFilterIfEnabled(stdoutRaw);
   return {
     content: [
       {
@@ -457,4 +462,54 @@ export async function executeNodeHostCommand(
       cwd: params.workdir,
     } satisfies ExecToolDetails,
   };
+}
+
+/**
+ * Pipe `text` through the rtk binary when OPENCLAW_RTK_ENABLED=1.
+ *
+ * rtk (github.com/rtk-ai/rtk) is a Rust CLI proxy that filters and compresses
+ * LLM tool output. We invoke it as `rtk` (overridable via OPENCLAW_RTK_COMMAND)
+ * with the original output on stdin and use its stdout as the replacement.
+ *
+ * Failure modes are intentionally silent: if rtk is not installed, exits
+ * non-zero, errors, or returns empty output, we return the original text.
+ * This keeps the integration safe to leave enabled even when rtk is missing.
+ *
+ * Note: this is the gateway exec path. The local exec path in
+ * `bash-tools.exec-runtime.ts` is a separate hook point (TODO: wire there too).
+ */
+async function rtkFilterIfEnabled(text: string): Promise<string> {
+  if (!text || process.env.OPENCLAW_RTK_ENABLED !== "1") {
+    return text;
+  }
+  const command = process.env.OPENCLAW_RTK_COMMAND || "rtk";
+  return new Promise<string>((resolve) => {
+    let settled = false;
+    const fallback = () => {
+      if (settled) {
+        return;
+      }
+      settled = true;
+      resolve(text);
+    };
+    try {
+      const child = spawnChildProcess(command, [], { stdio: ["pipe", "pipe", "pipe"] });
+      let out = "";
+      child.stdout.on("data", (chunk: Buffer | string) => {
+        out += typeof chunk === "string" ? chunk : chunk.toString("utf8");
+      });
+      child.on("error", fallback);
+      child.on("close", (code) => {
+        if (settled) {
+          return;
+        }
+        settled = true;
+        resolve(code === 0 && out.length > 0 ? out : text);
+      });
+      child.stdin.on("error", fallback);
+      child.stdin.end(text);
+    } catch {
+      fallback();
+    }
+  });
 }

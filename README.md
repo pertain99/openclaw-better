@@ -1,3 +1,23 @@
+# 🦞 OpenClaw-Better — Personal AI Assistant
+
+> **This is OpenClaw-Better**, a fork of [openclaw/openclaw](https://github.com/openclaw/openclaw)
+> integrating two upstream-incompatible improvements:
+>
+> 1. **MemPalace memory** — a new `@openclaw/memory-mempalace` plugin in
+>    [`extensions/memory-mempalace/`](extensions/memory-mempalace) that backs
+>    long-term memory with the [MemPalace](https://github.com/milla-jovovich/mempalace)
+>    MCP server (knowledge graph + semantic search, zero API calls).
+>    Coexists with `memory-core` and `memory-lancedb` — choose one in config.
+> 2. **rtk token reduction** — opt-in integration with
+>    [rtk](https://github.com/rtk-ai/rtk) at the bash-exec gateway path. Set
+>    `OPENCLAW_RTK_ENABLED=1` to filter stdout through `rtk` before it reaches
+>    model context. Override the binary via `OPENCLAW_RTK_COMMAND=...`. Falls
+>    back transparently if rtk is missing.
+>
+> Lobster mascot intentionally preserved 🦞.
+>
+> ---
+
 # 🦞 OpenClaw — Personal AI Assistant
 
 <p align="center">

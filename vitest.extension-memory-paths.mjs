@@ -1,6 +1,7 @@
 export const memoryExtensionTestRoots = [
   "extensions/memory-core",
   "extensions/memory-lancedb",
+  "extensions/memory-mempalace",
   "extensions/memory-wiki",
 ];
 

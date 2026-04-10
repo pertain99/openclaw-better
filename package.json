@@ -1,7 +1,7 @@
 {
   "name": "openclaw",
   "version": "2026.4.10",
-  "description": "Multi-channel AI gateway with extensible messaging integrations",
+  "description": "OpenClaw-Better: multi-channel AI gateway fork integrating MemPalace memory and rtk token reduction",
   "keywords": [],
   "homepage": "https://github.com/openclaw/openclaw#readme",
   "bugs": {
