@@ -1,42 +1,101 @@
-# 🦞 OpenClaw-Better — Personal AI Assistant
+# 🦞 OpenClaw-Better
 
-> **This is OpenClaw-Better**, a fork of [openclaw/openclaw](https://github.com/openclaw/openclaw)
-> integrating two upstream-incompatible improvements:
->
-> 1. **MemPalace memory** — a new `@openclaw/memory-mempalace` plugin in
->    [`extensions/memory-mempalace/`](extensions/memory-mempalace) that backs
->    long-term memory with the [MemPalace](https://github.com/milla-jovovich/mempalace)
->    MCP server (knowledge graph + semantic search, zero API calls).
->    Coexists with `memory-core` and `memory-lancedb` — choose one in config.
-> 2. **rtk token reduction** — opt-in integration with
->    [rtk](https://github.com/rtk-ai/rtk) at the bash-exec gateway path. Set
->    `OPENCLAW_RTK_ENABLED=1` to filter stdout through `rtk` before it reaches
->    model context. Override the binary via `OPENCLAW_RTK_COMMAND=...`. Falls
->    back transparently if rtk is missing.
->
-> Lobster mascot intentionally preserved 🦞.
->
-> ---
-
-# 🦞 OpenClaw — Personal AI Assistant
+### OpenClaw, supercharged with [MemPalace](https://github.com/milla-jovovich/mempalace) memory and [rtk](https://github.com/rtk-ai/rtk) token reduction.
 
 <p align="center">
     <picture>
         <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/openclaw/openclaw/main/docs/assets/openclaw-logo-text-dark.svg">
-        <img src="https://raw.githubusercontent.com/openclaw/openclaw/main/docs/assets/openclaw-logo-text.svg" alt="OpenClaw" width="500">
+        <img src="https://raw.githubusercontent.com/openclaw/openclaw/main/docs/assets/openclaw-logo-text.svg" alt="OpenClaw-Better" width="500">
     </picture>
 </p>
 
 <p align="center">
-  <strong>EXFOLIATE! EXFOLIATE!</strong>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge" alt="MIT License"></a>
+  <a href="https://github.com/openclaw/openclaw"><img src="https://img.shields.io/badge/upstream-openclaw%2Fopenclaw-orange?style=for-the-badge" alt="Upstream"></a>
 </p>
 
-<p align="center">
-  <a href="https://github.com/openclaw/openclaw/actions/workflows/ci.yml?branch=main"><img src="https://img.shields.io/github/actions/workflow/status/openclaw/openclaw/ci.yml?branch=main&style=for-the-badge" alt="CI status"></a>
-  <a href="https://github.com/openclaw/openclaw/releases"><img src="https://img.shields.io/github/v/release/openclaw/openclaw?include_prereleases&style=for-the-badge" alt="GitHub release"></a>
-  <a href="https://discord.gg/clawd"><img src="https://img.shields.io/discord/1456350064065904867?label=Discord&logo=discord&logoColor=white&color=5865F2&style=for-the-badge" alt="Discord"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge" alt="MIT License"></a>
-</p>
+**OpenClaw-Better** is a hard fork of [openclaw/openclaw](https://github.com/openclaw/openclaw) — the same personal AI assistant you know (multi-channel, self-hosted, always-on), but with two major upgrades that make it smarter and cheaper to run:
+
+| What                    | Why it matters                                                                                                                                                                                |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **MemPalace memory**    | Replaces the default memory backend with a knowledge-graph system that stores everything locally, costs nothing, and scores 96.6% R@5 on LongMemEval. Your assistant actually remembers.      |
+| **rtk token reduction** | Filters tool output through [rtk](https://github.com/rtk-ai/rtk) before it reaches the model, cutting token consumption by 60-90% on common dev commands. Same results, fraction of the cost. |
+
+Everything else is stock OpenClaw — all channels (WhatsApp, Telegram, Slack, Discord, Signal, iMessage, Teams, Matrix, and 15+ more), voice, Canvas, browser automation, companion apps. The lobster stays 🦞.
+
+---
+
+## What's different from upstream OpenClaw
+
+### 1. MemPalace memory plugin (`extensions/memory-mempalace/`)
+
+A new `@openclaw/memory-mempalace` extension that connects OpenClaw to a [MemPalace](https://github.com/milla-jovovich/mempalace) MCP server running on your machine. MemPalace organizes memories into a structured knowledge graph (wings, rooms, drawers) using the ancient memory palace technique — locally, with zero API calls.
+
+**Three new tools registered:**
+
+- `mempalace_recall` — semantic search across all stored memories, facts, and events
+- `mempalace_remember` — store facts, relationships, and preferences in the knowledge graph (supports AAAK dialect)
+- `mempalace_diary` — end-of-session diary entries to record what happened and what matters
+
+Coexists with the built-in `memory-core` (SQLite) and `memory-lancedb` plugins. Enable whichever you prefer in config.
+
+### 2. rtk token reduction (opt-in)
+
+Tool output from shell commands (the biggest token sink in agent workflows) is piped through the [rtk](https://github.com/rtk-ai/rtk) binary before it enters the model context window. rtk applies smart filtering, deduplication, grouping, and truncation — turning 118k tokens into 24k without losing information that matters.
+
+```bash
+# Enable rtk (install rtk first: brew install rtk-ai/tap/rtk)
+export OPENCLAW_RTK_ENABLED=1
+
+# Optional: override the rtk binary path
+export OPENCLAW_RTK_COMMAND=/usr/local/bin/rtk
+```
+
+Falls back transparently if rtk is not installed or fails. Zero risk to enable.
+
+---
+
+## Quick start
+
+```bash
+# 1. Install OpenClaw-Better
+git clone https://github.com/pertain99/openclaw-better.git
+cd openclaw-better
+pnpm install
+
+# 2. Install MemPalace (if you want the memory upgrade)
+pip install mempalace
+
+# 3. Install rtk (if you want token reduction)
+brew install rtk-ai/tap/rtk
+
+# 4. Run
+openclaw onboard --install-daemon
+```
+
+### Configure MemPalace
+
+In your OpenClaw config, enable the memory-mempalace plugin:
+
+```json
+{
+  "plugins": {
+    "memory-mempalace": {
+      "enabled": true,
+      "config": {
+        "command": "python",
+        "args": ["-m", "mempalace.mcp_server"]
+      }
+    }
+  }
+}
+```
+
+---
+
+## Upstream OpenClaw
+
+Everything below is inherited from [openclaw/openclaw](https://github.com/openclaw/openclaw). For full docs, visit [docs.openclaw.ai](https://docs.openclaw.ai).
 
 **OpenClaw** is a _personal AI assistant_ you run on your own devices.
 It answers you on the channels you already use (WhatsApp, Telegram, Slack, Discord, Google Chat, Signal, iMessage, BlueBubbles, IRC, Microsoft Teams, Matrix, Feishu, LINE, Mattermost, Nextcloud Talk, Nostr, Synology Chat, Tlon, Twitch, Zalo, Zalo Personal, WeChat, WebChat). It can speak and listen on macOS/iOS/Android, and can render a live Canvas you control. The Gateway is just the control plane — the product is the assistant.
